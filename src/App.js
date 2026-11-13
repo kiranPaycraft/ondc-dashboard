@@ -7,6 +7,8 @@ import ComplaintDetails from './components/ComplaintDetails';
 import ComplaintDetailsEdit from './components/ComplaintDetailsEdit';
 import Login from './components/Login';
 import { drawerWidth } from './constants/Layout';
+import SettlementReport from './components/reports/SettlementReport';
+import TransactionReport from './components/reports/TransactionReport';
 
 // Example auth check
 function useAuth() {
@@ -67,6 +69,22 @@ function App() {
             element={
               <PrivateRoute>
                 <ComplaintDetailsEdit />
+              </PrivateRoute>
+            }
+          />
+          <Route
+            path="/reports/settlement"
+            element={
+              <PrivateRoute>
+                <SettlementReport />
+              </PrivateRoute>
+            }
+          />
+          <Route
+            path="/reports/transaction"
+            element={
+              <PrivateRoute>
+                <TransactionReport />
               </PrivateRoute>
             }
           />

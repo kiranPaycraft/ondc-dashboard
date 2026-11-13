@@ -16,7 +16,7 @@ const useComplaintDetailsListFetch = () => {
 useEffect(() => {
     const token = localStorage.getItem("token");
     let timestamp = new Date().getTime();
-    axios.get(baseUrl + "OnIssue", {
+    axios.get(baseUrl + "transitAhm/OnIssue", {
         headers: {
             'client-type':  "2",
             'timestamp': `${timestamp}`,
