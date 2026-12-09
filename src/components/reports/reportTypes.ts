@@ -14,6 +14,7 @@ export type ReportFilter = {
     queryParam: string;
     defaultValue?: "today" | "startOfMonth" | string;
     minWidth?: number;
+    breakBefore?: boolean;
 };
 
 export type DateRangeValidation = {

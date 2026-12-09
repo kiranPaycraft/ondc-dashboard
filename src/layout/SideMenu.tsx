@@ -3,6 +3,10 @@ import { Link, useLocation } from 'react-router-dom';
 import { drawerWidth } from '../constants/Layout';
 import ListAltIcon from '@mui/icons-material/ListAlt';
 import AssessmentOutlinedIcon from '@mui/icons-material/AssessmentOutlined';
+import ReceiptLongOutlinedIcon from '@mui/icons-material/ReceiptLongOutlined';
+import SwapHorizOutlinedIcon from '@mui/icons-material/SwapHorizOutlined';
+import ExpandLessIcon from '@mui/icons-material/ExpandLess';
+import ExpandMoreIcon from '@mui/icons-material/ExpandMore';
 import { useState } from 'react';
 
 const SideMenu = () => {
@@ -45,7 +49,7 @@ const SideMenu = () => {
                         '&:hover': { backgroundColor: '#555' },
                     }}
                 >
-                    <ListItemIcon sx={{ color: 'white', minWidth: 36, ml: 2 }}>
+                    <ListItemIcon sx={{ color: 'white', minWidth: 36 }}>
                         <ListAltIcon />
                     </ListItemIcon>
                     <Typography sx={{ color: '#fff', fontSize: '16px', fontWeight: complaintsActive ? 600 : 400 }}>
@@ -62,18 +66,21 @@ const SideMenu = () => {
                         '&:hover': { backgroundColor: '#555' },
                     }}
                 >
-                    <ListItemIcon sx={{ color: 'white', minWidth: 36, ml: 2 }}>
+                    <ListItemIcon sx={{ color: 'white', minWidth: 36 }}>
                         <AssessmentOutlinedIcon />
                     </ListItemIcon>
                     <Typography sx={{ color: '#fff', fontSize: '16px', fontWeight: reportsActive ? 600 : 400 }}>
                         Reports
                     </Typography>
+                    {reportsOpen
+                        ? <ExpandLessIcon sx={{ ml: 'auto', color: '#fff' }} />
+                        : <ExpandMoreIcon sx={{ ml: 'auto', color: '#fff' }} />}
                 </ListItemButton>
                 <Collapse in={reportsOpen} timeout="auto" unmountOnExit>
                     <List component="div" disablePadding>
                         {[
-                            { label: 'Settlement Report', path: '/reports/settlement' },
-                            { label: 'Transaction Report', path: '/reports/transaction' },
+                            { label: 'Settlement Report', path: '/reports/settlement', icon: <ReceiptLongOutlinedIcon fontSize="small" /> },
+                            { label: 'Transaction Report', path: '/reports/transaction', icon: <SwapHorizOutlinedIcon fontSize="small" /> },
                         ].map((item) => {
                             const isActive = location.pathname === item.path;
                             return (
@@ -82,13 +89,16 @@ const SideMenu = () => {
                                     component={Link}
                                     to={item.path}
                                     sx={{
-                                        pl: 6,
+                                        pl: 4,
                                         borderRadius: 1,
                                         my: 0.5,
                                         backgroundColor: isActive ? '#444' : 'transparent',
                                         '&:hover': { backgroundColor: '#555' },
                                     }}
                                 >
+                                    <ListItemIcon sx={{ color: 'white', minWidth: 32 }}>
+                                        {item.icon}
+                                    </ListItemIcon>
                                     <Typography
                                         sx={{
                                             color: '#fff',

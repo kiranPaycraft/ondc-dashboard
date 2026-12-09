@@ -20,11 +20,11 @@ const columns: ReportColumn[] = [
 ];
 
 const filters: ReportFilter[] = [
-    { key: "fromDate", label: "From Date", type: "date", queryParam: "fromDate", defaultValue: "startOfMonth" },
-    { key: "toDate", label: "To Date", type: "date", queryParam: "toDate", defaultValue: "today" },
+    { key: "fromDate", label: "From Date", type: "date", queryParam: "fromDate", defaultValue: "startOfMonth", minWidth: 180 },
+    { key: "toDate", label: "To Date", type: "date", queryParam: "toDate", defaultValue: "today", minWidth: 180 },
     { key: "bapId", label: "BAP ID", type: "bapId", queryParam: "bapId", minWidth: 220 },
     { key: "orderId", label: "Order ID", type: "text", queryParam: "orderId", minWidth: 200 },
-    { key: "transactionId", label: "Transaction ID", type: "text", queryParam: "transactionId", minWidth: 220 },
+    { key: "transactionId", label: "Transaction ID", type: "text", queryParam: "transactionId", minWidth: 220, breakBefore: true },
     { key: "settlementStatus", label: "Settlement Status", type: "text", queryParam: "settlementStatus", minWidth: 180 }
 ];
 
@@ -37,6 +37,7 @@ const SettlementReport = () => (
         columns={columns}
         filters={filters}
         dateRange={dateRange}
+        equalFilterWidths
     />
 );
 

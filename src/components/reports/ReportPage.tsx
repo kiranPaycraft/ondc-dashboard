@@ -8,6 +8,7 @@ import {
     TextField,
     Typography,
 } from "@mui/material";
+import FileDownloadOutlinedIcon from "@mui/icons-material/FileDownloadOutlined";
 import { DataGrid } from "@mui/x-data-grid";
 import {
     downloadReport,
@@ -32,6 +33,7 @@ interface ReportPageProps {
     columns: ReportColumn[];
     filters: ReportFilter[];
     dateRange?: DateRangeValidation;
+    equalFilterWidths?: boolean;
 }
 
 const getFilterValues = (filterDefinitions: ReportFilter[]): ReportFilters =>
@@ -52,6 +54,7 @@ const ReportPage: React.FC<ReportPageProps> = ({
     columns,
     filters: filterDefinitions,
     dateRange,
+    equalFilterWidths = false,
 }) => {
     const [filters, setFilters] = useState<ReportFilters>(() => getFilterValues(filterDefinitions));
     const [appliedFilters, setAppliedFilters] = useState<ReportFilters>(() => getFilterValues(filterDefinitions));
@@ -168,73 +171,133 @@ const ReportPage: React.FC<ReportPageProps> = ({
         }
     };
 
+    const filterRows = filterDefinitions.reduce<ReportFilter[][]>((rows, filter) => {
+        if (filter.breakBefore || rows.length === 0) {
+            rows.push([]);
+        }
+        rows[rows.length - 1].push(filter);
+        return rows;
+    }, []);
+
+    const renderFilter = (filter: ReportFilter) => {
+        const filterSx = {
+            width: equalFilterWidths ? "100%" : undefined,
+            flexGrow: equalFilterWidths ? undefined : { md: 1 },
+            ...(filter.minWidth && !equalFilterWidths ? { minWidth: { md: filter.minWidth } } : {}),
+        };
+
+        return filter.type === "bapId" ? (
+            <Autocomplete
+                key={filter.key}
+                options={bapIds}
+                value={filters[filter.key] || null}
+                onChange={(_, value) =>
+                    setFilters((current) => ({ ...current, [filter.key]: value || "" }))
+                }
+                loading={bapIdsLoading}
+                size="small"
+                sx={filterSx}
+                renderInput={(params) => <TextField {...params} label={filter.label} />}
+            />
+        ) : (
+            <TextField
+                key={filter.key}
+                label={filter.label}
+                type={filter.type}
+                value={filters[filter.key] || ""}
+                onChange={handleFilterChange(filter.key)}
+                InputLabelProps={filter.type === "date" ? { shrink: true } : undefined}
+                size="small"
+                sx={filterSx}
+            />
+        );
+    };
+
+    const applyFiltersButton = (
+        <Button
+            variant="contained"
+            onClick={handleApplyFilters}
+            disabled={loading}
+        >
+            Apply Filters
+        </Button>
+    );
+
     return (
         <Box sx={{ px: { xs: 2, md: 5 }, mr: { xs: 2, md: 5 }, mt: 5 }}>
-            <Typography variant="h5" sx={{ mb: 3, fontWeight: 600 }}>
-                {title}
-            </Typography>
             <Stack
-                direction={{ xs: "column", md: "row" }}
+                direction={{ xs: "column", sm: "row" }}
+                justifyContent="space-between"
+                alignItems={{ xs: "stretch", sm: "center" }}
                 spacing={2}
-                alignItems={{ xs: "stretch", md: "center" }}
-                sx={{ mb: 2 }}
+                sx={{ mb: 3 }}
             >
-                {filterDefinitions.map((filter) => (
-                    filter.type === "bapId" ? (
-                        <Autocomplete
-                            key={filter.key}
-                            options={bapIds}
-                            value={filters[filter.key] || null}
-                            onChange={(_, value) =>
-                                setFilters((current) => ({ ...current, [filter.key]: value || "" }))
-                            }
-                            loading={bapIdsLoading}
-                            size="small"
-                            sx={filter.minWidth ? { minWidth: { md: filter.minWidth } } : undefined}
-                            renderInput={(params) => (
-                                <TextField {...params} label={filter.label} />
-                            )}
-                        />
-                    ) : (
-                        <TextField
-                            key={filter.key}
-                            label={filter.label}
-                            type={filter.type}
-                            value={filters[filter.key] || ""}
-                            onChange={handleFilterChange(filter.key)}
-                            InputLabelProps={filter.type === "date" ? { shrink: true } : undefined}
-                            size="small"
-                            sx={filter.minWidth ? { minWidth: { md: filter.minWidth } } : undefined}
-                        />
-                    )
-                ))}
-                <Button variant="contained" onClick={handleApplyFilters} disabled={loading}>
-                    Apply Filters
-                </Button>
-            </Stack>
-            <Stack direction="row" spacing={1} sx={{ mb: 2 }}>
+                <Typography variant="h5" sx={{ fontWeight: 600 }}>
+                    {title}
+                </Typography>
                 <Button
                     variant="outlined"
                     onClick={() => void handleDownload("excel")}
                     disabled={loading || downloading !== null}
+                    startIcon={<FileDownloadOutlinedIcon />}
                 >
                     {downloading === "excel" ? "Preparing Excel..." : "Download Excel"}
                 </Button>
-                {/* <Button
-                    variant="outlined"
-                    onClick={() => void handleDownload("pdf")}
-                    disabled={loading || downloading !== null}
-                >
-                    {downloading === "pdf" ? "Preparing PDF..." : "Download PDF"}
-                </Button> */}
+            </Stack>
+            <Stack
+                spacing={2}
+                sx={{
+                    mb: 2,
+                    p: 2,
+                    backgroundColor: "#fff",
+                    border: "1px solid #b8bec7",
+                    borderRadius: 1,
+                }}
+            >
+                {filterRows.map((row, rowIndex) => (
+                    <Box
+                        key={row[0].key}
+                        sx={equalFilterWidths
+                            ? {
+                                display: "grid",
+                                gridTemplateColumns: { xs: "1fr", md: "repeat(4, minmax(0, 1fr))" },
+                                gap: 2,
+                                width: "100%",
+                            }
+                            : {
+                                display: "flex",
+                                flexDirection: { xs: "column", md: "row" },
+                                alignItems: { xs: "stretch", md: "center" },
+                                gap: 2,
+                                width: "100%",
+                            }}
+                    >
+                        {row.map(renderFilter)}
+                        {rowIndex === filterRows.length - 1 && (
+                            <Box sx={{ justifySelf: "start" }}>
+                                {applyFiltersButton}
+                            </Box>
+                        )}
+                    </Box>
+                ))}
             </Stack>
             {bapIdsError && <Alert severity="error" sx={{ mb: 2 }}>{bapIdsError}</Alert>}
             {error && <Alert severity="error" sx={{ mb: 2 }}>{error}</Alert>}
-            <Box sx={{ height: 560, width: "100%", backgroundColor: "#fff", borderRadius: 1 }}>
+            <Box
+                sx={{
+                    width: "100%",
+                    backgroundColor: "#fff",
+                    border: "1px solid #b8bec7",
+                    borderRadius: 1,
+                    overflow: "hidden",
+                }}
+            >
                 <DataGrid
                     rows={rows}
                     columns={columns}
                     loading={loading}
+                    autoHeight
+                    sx={{ border: 0 }}
                     initialState={{ pagination: { paginationModel: { pageSize: 10 } } }}
                     pageSizeOptions={[10, 25, 50]}
                 />
