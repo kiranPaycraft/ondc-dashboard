@@ -1,14 +1,16 @@
-import { Box, Drawer, List, ListItem, ListItemIcon, Typography } from '@mui/material';
+import { Box, Collapse, Drawer, List, ListItemButton, ListItemIcon, Typography } from '@mui/material';
 import { Link, useLocation } from 'react-router-dom';
 import { drawerWidth } from '../constants/Layout';
 import ListAltIcon from '@mui/icons-material/ListAlt';
+import AssessmentOutlinedIcon from '@mui/icons-material/AssessmentOutlined';
+import { useState } from 'react';
 
 const SideMenu = () => {
     const location = useLocation();
+    const [reportsOpen, setReportsOpen] = useState(location.pathname.startsWith('/reports'));
 
-    const menuItems = [
-        { label: 'Complaints', path: '/complaints', icon: <ListAltIcon /> },
-    ];
+    const complaintsActive = location.pathname.startsWith('/complaints');
+    const reportsActive = location.pathname.startsWith('/reports');
 
     return (
         <Drawer
@@ -33,47 +35,74 @@ const SideMenu = () => {
             />
 
             <List sx={{ px: 1 }}>
-                {menuItems.map((item) => {
-                    const isActive = location.pathname === '/' || location.pathname.startsWith(item.path);
-                    return (
-                        <ListItem
-                            key={item.path}
-                            disablePadding
-                            sx={{
-                                borderRadius: 1,
-                                my: 1,
-                                backgroundColor: isActive ? '#444' : 'transparent',
-                                '&:hover': {
-                                    backgroundColor: '#555',
-                                },
-                            }}>
-                            <ListItemIcon sx={{ color: 'white', minWidth: 36, ml: 2 }}>
-                                {item.icon}
-                            </ListItemIcon>
-                            <Link
-                                to={item.path}
-                                style={{
-                                    textDecoration: 'none',
-                                    color: 'inherit',
-                                    width: '100%',
-                                    display: 'block',
-                                    padding: '12px 10px',
-                                }}
-                            >
-                                <Typography
-                                    variant="body1"
+                <ListItemButton
+                    component={Link}
+                    to="/complaints"
+                    sx={{
+                        borderRadius: 1,
+                        my: 1,
+                        backgroundColor: complaintsActive || location.pathname === '/' ? '#444' : 'transparent',
+                        '&:hover': { backgroundColor: '#555' },
+                    }}
+                >
+                    <ListItemIcon sx={{ color: 'white', minWidth: 36, ml: 2 }}>
+                        <ListAltIcon />
+                    </ListItemIcon>
+                    <Typography sx={{ color: '#fff', fontSize: '16px', fontWeight: complaintsActive ? 600 : 400 }}>
+                        Complaints
+                    </Typography>
+                </ListItemButton>
+                <ListItemButton
+                    onClick={() => setReportsOpen((open) => !open)}
+                    aria-expanded={reportsOpen}
+                    sx={{
+                        borderRadius: 1,
+                        my: 1,
+                        backgroundColor: reportsActive ? '#444' : 'transparent',
+                        '&:hover': { backgroundColor: '#555' },
+                    }}
+                >
+                    <ListItemIcon sx={{ color: 'white', minWidth: 36, ml: 2 }}>
+                        <AssessmentOutlinedIcon />
+                    </ListItemIcon>
+                    <Typography sx={{ color: '#fff', fontSize: '16px', fontWeight: reportsActive ? 600 : 400 }}>
+                        Reports
+                    </Typography>
+                </ListItemButton>
+                <Collapse in={reportsOpen} timeout="auto" unmountOnExit>
+                    <List component="div" disablePadding>
+                        {[
+                            { label: 'Settlement Report', path: '/reports/settlement' },
+                            { label: 'Transaction Report', path: '/reports/transaction' },
+                        ].map((item) => {
+                            const isActive = location.pathname === item.path;
+                            return (
+                                <ListItemButton
+                                    key={item.path}
+                                    component={Link}
+                                    to={item.path}
                                     sx={{
-                                        fontWeight: isActive ? 600 : 400,
-                                        color: '#fff',
-                                        fontSize: '16px',
+                                        pl: 6,
+                                        borderRadius: 1,
+                                        my: 0.5,
+                                        backgroundColor: isActive ? '#444' : 'transparent',
+                                        '&:hover': { backgroundColor: '#555' },
                                     }}
                                 >
-                                    {item.label}
-                                </Typography>
-                            </Link>
-                        </ListItem>
-                    );
-                })}
+                                    <Typography
+                                        sx={{
+                                            color: '#fff',
+                                            fontSize: '14px',
+                                            fontWeight: isActive ? 600 : 400,
+                                        }}
+                                    >
+                                        {item.label}
+                                    </Typography>
+                                </ListItemButton>
+                            );
+                        })}
+                    </List>
+                </Collapse>
             </List>
         </Drawer>
     );

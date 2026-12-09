@@ -1,0 +1,37 @@
+import ReportPage from "./ReportPage";
+import { DateRangeValidation, ReportColumn, ReportFilter } from "./reportTypes";
+
+const columns: ReportColumn[] = [
+    { field: "bapId", headerName: "BAP ID", minWidth: 220, flex: 1 },
+    { field: "messageId", headerName: "Message ID", minWidth: 220, flex: 1 },
+    { field: "orderId", headerName: "Order ID", minWidth: 180, flex: 1 },
+    { field: "transactionId", headerName: "Transaction ID", minWidth: 200, flex: 1 },
+    { field: "status", headerName: "Transaction Status", minWidth: 170, flex: 1 },
+    // { field: "baseFare", headerName: "Base Fare", minWidth: 120 },
+    { field: "createdDate", headerName: "Created Date", minWidth: 180 },
+    { field: "ticketNumber", headerName: "Ticket Number", minWidth: 160 },
+    { field: "itemCount", headerName: "Item Count", minWidth: 110 },
+    { field: "price", headerName: "Price", minWidth: 120, flex: 1 }
+];
+
+const filters: ReportFilter[] = [
+    { key: "fromDate", label: "From Date", type: "date", queryParam: "fromDate", defaultValue: "startOfMonth" },
+    { key: "toDate", label: "To Date", type: "date", queryParam: "toDate", defaultValue: "today" },
+    { key: "bapId", label: "BAP ID", type: "bapId", queryParam: "bapId", minWidth: 220 },
+    { key: "orderId", label: "Order ID", type: "text", queryParam: "orderId", minWidth: 200 },
+    { key: "transactionId", label: "Transaction ID", type: "text", queryParam: "transactionId", minWidth: 220 },
+];
+
+const dateRange: DateRangeValidation = { fromKey: "fromDate", toKey: "toDate" };
+
+const TransactionReport = () => (
+    <ReportPage
+        title="Transaction Report"
+        type="transaction"
+        columns={columns}
+        filters={filters}
+        dateRange={dateRange}
+    />
+);
+
+export default TransactionReport;

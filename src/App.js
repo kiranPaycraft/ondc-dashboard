@@ -5,6 +5,8 @@ import SideMenu from './layout/SideMenu';
 import Header from './layout/Header';
 import ComplaintDetails from './components/ComplaintDetails';
 import ComplaintDetailsEdit from './components/ComplaintDetailsEdit';
+import SettlementReport from './components/reports/SettlementReport';
+import TransactionReport from './components/reports/TransactionReport';
 import Login from './components/Login';
 import { drawerWidth } from './constants/Layout';
 
@@ -67,6 +69,22 @@ function App() {
             element={
               <PrivateRoute>
                 <ComplaintDetailsEdit />
+              </PrivateRoute>
+            }
+          />
+          <Route
+            path="/reports/settlement"
+            element={
+              <PrivateRoute>
+                <SettlementReport />
+              </PrivateRoute>
+            }
+          />
+          <Route
+            path="/reports/transaction"
+            element={
+              <PrivateRoute>
+                <TransactionReport />
               </PrivateRoute>
             }
           />
