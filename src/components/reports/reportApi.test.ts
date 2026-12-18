@@ -1,5 +1,3 @@
-import { jest } from "@jest/globals";
-
 jest.mock("axios", () => ({
     __esModule: true,
     default: {
@@ -52,7 +50,11 @@ test("loads and normalizes BAP IDs from the recon endpoint", async () => {
             data: [{ bapId: "provider.example" }, { bapID: "another.example" }, "provider.example"],
         } as never);
 
-    await expect(fetchBapIds()).resolves.toEqual(["provider.example", "another.example"]);
+    const [firstResult, secondResult] = await Promise.all([fetchBapIds(), fetchBapIds()]);
+
+    expect(firstResult).toEqual(["provider.example", "another.example"]);
+    expect(secondResult).toEqual(firstResult);
+    expect(getRequest).toHaveBeenCalledTimes(1);
     expect(getRequest).toHaveBeenCalledWith(
         "https://api.example.com/transitAhm/dashboard/recon/bap-ids",
         expect.objectContaining({

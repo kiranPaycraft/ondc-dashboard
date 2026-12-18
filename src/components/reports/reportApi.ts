@@ -26,6 +26,7 @@ const getReportRequestHeaders = () => {
 };
 
 const inFlightReportRequests = new Map<string, Promise<ReportRow[]>>();
+let inFlightBapIdsRequest: Promise<string[]> | undefined;
 
 const toLocalDateInput = (date: Date) => {
     const year = date.getFullYear();
@@ -100,38 +101,53 @@ export const fetchReport = async (type: ReportType, params: ReportFilters) => {
     return request;
 };
 
-export const fetchBapIds = async (): Promise<string[]> => {
-    const response = await axios.get<unknown>(
-        `${getReportsApiBaseUrl()}/transitAhm/dashboard/recon/bap-ids`,
-        { headers: getReportRequestHeaders() }
-    );
-    const payload = response.data;
-    const records = Array.isArray(payload)
-        ? payload
-        : payload && typeof payload === "object"
-            ? ("data" in payload ? payload.data : "bapIds" in payload ? payload.bapIds : undefined)
-            : undefined;
-
-    if (!Array.isArray(records)) {
-        throw new Error("The BAP ID API returned an unexpected response.");
+export const fetchBapIds = (): Promise<string[]> => {
+    if (inFlightBapIdsRequest) {
+        return inFlightBapIdsRequest;
     }
 
-    const bapIds = records.map((record) => {
-        const bapId =
-            typeof record === "string"
-                ? record
-                : record && typeof record === "object" && "bapId" in record
-                    ? record.bapId
-                    : record && typeof record === "object" && "bapID" in record
-                        ? record.bapID
-                        : undefined;
-        if (typeof bapId !== "string") {
-            throw new Error("The BAP ID API returned an unexpected response.");
-        }
-        return bapId.trim();
-    });
+    const request = axios
+        .get<unknown>(
+            `${getReportsApiBaseUrl()}/transitAhm/dashboard/recon/bap-ids`,
+            { headers: getReportRequestHeaders() }
+        )
+        .then((response) => {
+            const payload = response.data;
+            const records = Array.isArray(payload)
+                ? payload
+                : payload && typeof payload === "object"
+                    ? ("data" in payload ? payload.data : "bapIds" in payload ? payload.bapIds : undefined)
+                    : undefined;
 
-    return Array.from(new Set(bapIds.filter(Boolean)));
+            if (!Array.isArray(records)) {
+                throw new Error("The BAP ID API returned an unexpected response.");
+            }
+
+            const bapIds = records.map((record) => {
+                const bapId =
+                    typeof record === "string"
+                        ? record
+                        : record && typeof record === "object" && "bapId" in record
+                            ? record.bapId
+                            : record && typeof record === "object" && "bapID" in record
+                                ? record.bapID
+                                : undefined;
+                if (typeof bapId !== "string") {
+                    throw new Error("The BAP ID API returned an unexpected response.");
+                }
+                return bapId.trim();
+            });
+
+            return Array.from(new Set(bapIds.filter(Boolean)));
+        });
+    inFlightBapIdsRequest = request;
+    const clearRequest = () => {
+        if (inFlightBapIdsRequest === request) {
+            inFlightBapIdsRequest = undefined;
+        }
+    };
+    void request.then(clearRequest, clearRequest);
+    return request;
 };
 
 const getFileName = (contentDisposition: string | undefined, fallback: string) => {

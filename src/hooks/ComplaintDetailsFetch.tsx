@@ -4,6 +4,36 @@ import { ComplaintListProps } from "../types/ComplaintProps";
 
 
 const baseUrl = process.env.REACT_APP_API_BASE_URL;
+let inFlightComplaintRequest: Promise<ComplaintListProps[]> | undefined;
+
+export const fetchComplaintDetails = (): Promise<ComplaintListProps[]> => {
+    if (inFlightComplaintRequest) {
+        return inFlightComplaintRequest;
+    }
+
+    const token = localStorage.getItem("token");
+    const timestamp = new Date().getTime();
+    const request = axios
+        .get<ComplaintListProps[]>(baseUrl + "transitAhm/OnIssue", {
+            headers: {
+                "client-type": "2",
+                timestamp: `${timestamp}`,
+                signature: `jwt ${token}`,
+                Pragma: "no-cache",
+                "Cache-Control": "no-cache, no-store",
+                Expires: "0",
+            },
+        })
+        .then((response) => response.data);
+    inFlightComplaintRequest = request;
+    const clearRequest = () => {
+        if (inFlightComplaintRequest === request) {
+            inFlightComplaintRequest = undefined;
+        }
+    };
+    void request.then(clearRequest, clearRequest);
+    return request;
+};
 
 const useComplaintDetailsListFetch = () => {
     const [data, setData] = useState<ComplaintListProps[]>([]);
@@ -13,33 +43,31 @@ const useComplaintDetailsListFetch = () => {
     const [submitError, setSubmitError] = useState<string | null>(null);
     const [submitResponse, setSubmitResponse] = useState<any>(null);
 
-useEffect(() => {
-    const token = localStorage.getItem("token");
-    let timestamp = new Date().getTime();
-    axios.get(baseUrl + "transitAhm/OnIssue", {
-        headers: {
-            'client-type':  "2",
-            'timestamp': `${timestamp}`,
-            'signature':`jwt ${token}`,
-            'Pragma': 'no-cache',
-            'Cache-Control': 'no-cache, no-store',
-            'Expires': '0'
-        },
-    })
-        .then(response => {
-            setData(response.data);
-            setFilteredData(response.data);
-            setLoading(false);
-        })
-        .catch(error => {
-            if (error.response && error.response.status === 403) {
-                setSubmitError("You don't have privilege.");
-            } else {
-                console.error("Error fetching complaints:", error);
-            }
-            setLoading(false);
-        });
-}, []);
+    useEffect(() => {
+        let active = true;
+        fetchComplaintDetails()
+            .then((complaints) => {
+                if (active) {
+                    setData(complaints);
+                    setFilteredData(complaints);
+                    setLoading(false);
+                }
+            })
+            .catch((error) => {
+                if (!active) {
+                    return;
+                }
+                if (error.response && error.response.status === 403) {
+                    setSubmitError("You don't have privilege.");
+                } else {
+                    console.error("Error fetching complaints:", error);
+                }
+                setLoading(false);
+            });
+        return () => {
+            active = false;
+        };
+    }, []);
 
     const handleSearch = (query: string) => {
         setFilteredData(data.filter(item => item.issueId.toLowerCase().includes(query.toLowerCase())));
